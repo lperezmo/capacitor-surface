@@ -1,0 +1,92 @@
+name: CI
+
+# Kept small: the firmware job only runs when the firmware (or this file)
+# changes, and on a v* tag, which also publishes the image for tools/ble_ota.py.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: read  # paths-filter lists a PR's files through the API
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    if: github.ref_type != 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      firmware: ${{ steps.filter.outputs.firmware }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            firmware:
+              - 'firmware/**'
+              - '.github/workflows/**'
+
+  firmware:
+    needs: changes
+    # A tag skips the changes job, so run on a tag regardless of it.
+    if: ${{ !cancelled() && (github.ref_type == 'tag' || needs.changes.outputs.firmware == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: firmware
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            firmware/.pio
+          key: pio-${{ runner.os }}-${{ hashFiles('firmware/platformio.ini') }}
+      - run: pip install platformio
+      # Touch, gesture and OTA logic on the runner, then the full ESP32 build.
+      - run: pio test -e native
+      - run: pio run -e esp32
+      - name: Image and checksum
+        if: github.ref_type == 'tag'
+        run: |
+          cp .pio/build/esp32/firmware.bin firmware.bin
+          sha256sum firmware.bin > firmware.bin.sha256
+      - uses: actions/upload-artifact@v4
+        if: github.ref_type == 'tag'
+        with:
+          name: firmware
+          path: |
+            firmware/firmware.bin
+            firmware/firmware.bin.sha256
+          retention-days: 1
+
+  release:
+    needs: firmware
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write  # create the release; only this job can write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: firmware
+      - run: >
+          gh release create "$GITHUB_REF_NAME"
+          firmware.bin firmware.bin.sha256
+          --repo "$GITHUB_REPOSITORY"
+          --title "$GITHUB_REF_NAME"
+          --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

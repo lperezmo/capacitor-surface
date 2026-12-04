@@ -1,0 +1,10 @@
+# Build output
+firmware/.pio/
+firmware/.vscode/
+
+# Python (tools/ble_ota.py)
+__pycache__/
+*.pyc
+.venv/
+
+.DS_Store
