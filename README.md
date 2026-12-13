@@ -305,3 +305,8 @@ and attaches `firmware.bin` and `firmware.bin.sha256` to a GitHub release.
   what is deliberately left out and known gaps.
 - [docs/ble-protocol.md](docs/ble-protocol.md): the Bluetooth contract
   (stroke packets, OTA commands, status codes, a full update sequence).
+
+## License
+
+MIT, see [LICENSE](LICENSE). The project page vendors three.js r128 (MIT,
+`site/vendor/LICENSE-three.txt`).
