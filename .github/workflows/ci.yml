@@ -31,7 +31,7 @@ jobs:
           filters: |
             firmware:
               - 'firmware/**'
-              - '.github/workflows/**'
+              - '.github/workflows/ci.yml'
 
   firmware:
     needs: changes
