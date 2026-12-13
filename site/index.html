@@ -25,7 +25,7 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
-  <symbol id="i-grid" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor" opacity=".14"/><g fill="currentColor"><rect x="6" y="7" width="20" height="2.6" rx="1.3"/><rect x="6" y="14.7" width="20" height="2.6" rx="1.3"/><rect x="6" y="22.4" width="20" height="2.6" rx="1.3"/></g><g fill="currentColor" opacity=".45"><rect x="7.2" y="5" width="2.6" height="22" rx="1.3"/><rect x="14.7" y="5" width="2.6" height="22" rx="1.3"/><rect x="22.2" y="5" width="2.6" height="22" rx="1.3"/></g></symbol>
+  <symbol id="i-grid" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor" opacity=".14"/><g fill="currentColor" opacity=".45"><rect x="6.6" y="5" width="1.8" height="22" rx=".9"/><rect x="11.1" y="5" width="1.8" height="22" rx=".9"/><rect x="15.6" y="5" width="1.8" height="22" rx=".9"/><rect x="20.1" y="5" width="1.8" height="22" rx=".9"/><rect x="24.6" y="5" width="1.8" height="22" rx=".9"/></g><g fill="currentColor"><rect x="5" y="6.6" width="22" height="1.8" rx=".9"/><rect x="5" y="11.1" width="22" height="1.8" rx=".9"/><rect x="5" y="15.6" width="22" height="1.8" rx=".9"/><rect x="5" y="20.1" width="22" height="1.8" rx=".9"/><rect x="5" y="24.6" width="22" height="1.8" rx=".9"/></g></symbol>
 </svg>
 
 <header class="nav">
@@ -54,7 +54,7 @@
         <a class="btn" href="https://github.com/lperezmo/capacitor-surface"><svg><use href="#i-github"/></svg>Source on GitHub</a>
       </div>
       </div>
-      <a class="hero-shot" href="#simulator" aria-label="Open the interactive 3D model"><img src="assets/hero.png" width="1200" height="630" alt="3D model of the foil grid in its ziploc bags, wired to an ESP32, with a banana for scale"></a>
+      <a class="hero-shot" href="#simulator" aria-label="Open the interactive 3D model"><img src="assets/hero.png" width="1200" height="631" alt="3D model of the foil grid in its ziploc bags, wired to an ESP32, with a banana for scale"></a>
       </div>
       <ul class="facts">
         <li><b>5 x 5</b><span>foil grid, 10 touch pins</span></li>
@@ -75,10 +75,10 @@
 
       <div class="sim">
         <div class="stagecol">
-          <div id="stage" role="img" aria-label="3D model of the foil touch grid wired to an ESP32, with a banana for scale">
+          <div id="stage">
             <div id="simErr">The 3D view could not start in this browser. The sliders, signal check and pin map still work.</div>
             <div class="chip" id="gestureChip" aria-live="polite">Phone gets: <b id="gestureText">nothing yet</b></div>
-            <div class="chip" id="hint">Drag on the pad to write. Drag outside it to spin; pinch or scroll to zoom.</div>
+            <div class="chip" id="hint">Drag on the pad to write. Drag outside it to turn the view.</div>
             <div class="stage-btns">
               <button class="primary" id="btnDemo" type="button">Play demo</button>
               <button id="btnTab" type="button">Wire close-up</button>
@@ -186,7 +186,7 @@
       </div>
       <div class="grid-3">
         <div class="feature"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg></div><h3>Bluetooth LE only</h3><p>No Wi-Fi in the firmware at all, not even for updates. The pad is a HID device plus two small custom services.</p></div>
-        <div class="feature"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></div><h3>Two-minute pairing window</h3><p>New devices can pair only right after power-up. Later, a stranger in the parking lot, or a device claiming a paired phone's address, is refused.</p></div>
+        <div class="feature"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></div><h3>Two-minute pairing window</h3><p>New devices can pair only in the first two minutes after power-up, or before any phone has paired. Later, a stranger in the parking lot, or a device claiming a paired phone's address, is refused.</p></div>
         <div class="feature"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><h3>Verified updates</h3><p>Over an encrypted, bonded link only. The image is written to the spare slot and boots only after its size and SHA-256 match. Any failure leaves the old firmware running.</p></div>
         <div class="feature"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h4l2-6 4 12 2-6h4"/></svg></div><h3>No key spam</h3><p>One result per stroke, a cooldown between keys, and a stuck guard that drops any touch over 8 seconds.</p></div>
         <div class="feature"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 00-4 0v5M14 10V4a2 2 0 00-4 0v6M10 10.5V6a2 2 0 00-4 0v8a8 8 0 0016 0v-2a2 2 0 00-4 0"/></svg></div><h3>Palm and leg rejection</h3><p>A single axis lit, or most of the strips at once, is a seat belt, a forearm or a flat palm. Neither starts a stroke.</p></div>
@@ -217,9 +217,9 @@
           <div class="panel" style="margin-top:16px">
             <h3>Steps</h3>
             <ol>
-              <li>Cut 10 foil strips about 1 cm wide and 10 to 12 cm long. Fold each one lengthwise for strength.</li>
-              <li>Tape 5 strips about 1.5 cm apart on one side of a flat bag: the rows.</li>
-              <li>Tape the other 5 at right angles on the other side of the same bag layer: the columns. A row must never touch a column.</li>
+              <li>Cut 5 row strips about 1 cm wide and 5 column strips about 1.6 cm wide, each 2 cm longer than the pad. A 12 x 9 cm pad reads well; the 3D model above checks other sizes.</li>
+              <li>Tape the rows evenly spaced on one side of a flat bag.</li>
+              <li>Tape the columns at right angles on the other side of the same bag layer. They sit under the rows, so they need the extra width to feel a finger. A row must never touch a column.</li>
               <li>Fold each strip's end around a bare jumper wire and tape it tight. The tape is the joint.</li>
               <li>Slide it all into a second bag, wires out through the zipper, and seal it.</li>
             </ol>
@@ -259,10 +259,10 @@
       </div>
       <div class="grid-2">
         <div class="code"><span class="label">First flash over USB</span><button class="copy" type="button">Copy</button><pre><code>git clone https://github.com/lperezmo/capacitor-surface
-cd capacitor-surface/firmware
-pio run -e esp32 -t upload
-pio device monitor</code></pre></div>
-        <div class="code"><span class="label">Later updates over Bluetooth</span><button class="copy" type="button">Copy</button><pre><code>cd firmware &amp;&amp; pio run -e esp32 &amp;&amp; cd ..
+cd capacitor-surface
+pio run -d firmware -e esp32 -t upload
+pio device monitor -d firmware</code></pre></div>
+        <div class="code"><span class="label">Later updates over Bluetooth</span><button class="copy" type="button">Copy</button><pre><code>pio run -d firmware -e esp32
 uv run tools/ble_ota.py firmware/.pio/build/esp32/firmware.bin</code></pre></div>
       </div>
       <div class="grid-3" style="margin-top:8px">
@@ -280,7 +280,6 @@ uv run tools/ble_ota.py firmware/.pio/build/esp32/firmware.bin</code></pre></div
     <nav aria-label="Footer">
       <a href="https://github.com/lperezmo/capacitor-surface">GitHub</a>
       <a href="https://github.com/lperezmo/capacitor-surface#readme">README</a>
-      <a href="https://github.com/lperezmo/capacitor-surface/releases">Releases</a>
       <a href="https://github.com/lperezmo/capacitor-surface/blob/main/site/vendor/LICENSE-three.txt">three.js license</a>
     </nav>
   </div>

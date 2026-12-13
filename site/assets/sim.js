@@ -156,6 +156,8 @@ try {
 } catch (e) { noWebGL(); return; }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.domElement.setAttribute('role', 'img');
+renderer.domElement.setAttribute('aria-label', '3D model of the foil touch grid wired to an ESP32, with a banana for scale');
 stage.insertBefore(renderer.domElement, stage.firstChild);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 600);
@@ -403,6 +405,9 @@ function flyTo(v, ms = 750) { tween = {p0: camera.position.clone(), t0: controls
 
 // ---------- finger state and input ----------
 const F = {x: 0, z: 0, h: 4, targetH: 4};
+// When the finger went down and came up, from input events (or the demo's
+// clock), so a stroke's duration does not depend on the frame rate.
+const T = {down: 0, up: 0};
 let dragging = false, demo = null;
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
 function padHit(ev) {
@@ -418,7 +423,7 @@ stage.addEventListener('pointerdown', ev => {
   if (ev.target !== renderer.domElement) return;
   const p = padHit(ev); if (!p) return;
   demo = null; hint.style.opacity = '0';
-  dragging = true; controls.enabled = false; F.x = p.x; F.z = p.z; F.h = 0; F.targetH = 0;
+  dragging = true; controls.enabled = false; F.x = p.x; F.z = p.z; F.h = 0; F.targetH = 0; T.down = performance.now(); T.up = 0;
   try { renderer.domElement.setPointerCapture(ev.pointerId); } catch (_) {}
   requestRender();
 }, {capture: true});
@@ -428,9 +433,37 @@ window.addEventListener('pointermove', ev => {
   const p = padHit(ev); if (p) { F.x = p.x; F.z = p.z; F.targetH = 1.3; } else F.targetH = 4;
   requestRender();
 });
-function endDrag() { if (!dragging) return; dragging = false; controls.enabled = true; F.targetH = 1.3; }
+function endDrag() { if (!dragging) return; T.up = performance.now(); dragging = false; controls.enabled = true; F.targetH = 1.3; requestRender(); }
 window.addEventListener('pointerup', endDrag); window.addEventListener('pointercancel', endDrag);
-renderer.domElement.addEventListener('pointerleave', () => { if (!dragging && !demo) F.targetH = 4; });
+renderer.domElement.addEventListener('pointerleave', () => { if (!dragging && !demo) { F.targetH = 4; requestRender(); } });
+
+// The page must still scroll over the model. Mouse: the wheel scrolls the
+// page; Ctrl or Cmd plus the wheel (or a trackpad pinch) zooms. Touch: one
+// finger on the pad writes, one finger elsewhere scrolls the page, two
+// fingers turn and zoom the view.
+const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+hint.textContent = coarse
+  ? 'One finger on the pad to write. Two fingers to turn and zoom.'
+  : 'Drag on the pad to write. Drag outside it to turn the view; Ctrl or Cmd and scroll to zoom.';
+renderer.domElement.style.touchAction = 'pan-y';
+controls.touches = {ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_ROTATE};
+let zoomTipTimer = 0;
+stage.addEventListener('wheel', ev => {
+  const zoom = ev.ctrlKey || ev.metaKey;
+  controls.enableZoom = zoom;
+  if (!zoom && ev.target === renderer.domElement) {
+    hint.textContent = 'Hold Ctrl or Cmd and scroll to zoom.'; hint.style.opacity = '1';
+    clearTimeout(zoomTipTimer); zoomTipTimer = setTimeout(() => { hint.style.opacity = '0'; }, 1400);
+  }
+}, {capture: true, passive: true});
+stage.addEventListener('touchstart', ev => {
+  if (ev.target !== renderer.domElement) return;
+  if (ev.touches.length >= 2) { endDrag(); controls.enabled = true; return; }
+  if (dragging) { ev.preventDefault(); return; } // writing on the pad
+  controls.enabled = false; // one finger off the pad: let the page scroll
+}, {capture: true, passive: false});
+stage.addEventListener('touchend', ev => { if (ev.touches.length === 0 && !dragging) controls.enabled = true; }, {capture: true});
+stage.addEventListener('touchcancel', ev => { if (ev.touches.length === 0 && !dragging) controls.enabled = true; }, {capture: true});
 controls.addEventListener('start', () => { hint.style.opacity = '0'; });
 controls.addEventListener('change', requestRender);
 
@@ -452,9 +485,10 @@ function startDemo() {
       : p => { const a = toCm(it.from[0], it.from[1]), b = toCm(it.to[0], it.to[1]); return [a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p]; };
     const st = path(0), sx = cx, sz = cz;
     steps.push({d: 520, f: p => { const e = p * p * (3 - 2 * p); F.x = sx + (st[0] - sx) * e; F.z = sz + (st[1] - sz) * e; F.targetH = 1.3; }});
-    steps.push({d: 240, f: () => { F.x = st[0]; F.z = st[1]; F.targetH = 0; }});
-    steps.push({d: it.dur, f: p => { const q = path(p); F.x = q[0]; F.z = q[1]; F.targetH = 0; }});
-    steps.push({d: 520, f: () => { F.targetH = 1.3; }});
+    steps.push({d: 240, f: () => { F.x = st[0]; F.z = st[1]; F.targetH = 0.25; }});
+    // Touching for exactly the stroke's duration, whatever the frame rate.
+    steps.push({d: it.dur, f: (p, t0) => { const q = path(p); F.x = q[0]; F.z = q[1]; F.targetH = 0; F.h = 0; if (T.down !== t0) { T.down = t0; T.up = 0; } }});
+    steps.push({d: 520, f: (p, t0) => { F.targetH = 1.3; if (!T.up) T.up = t0; }});
     const en = path(1); cx = en[0]; cz = en[1];
   });
   steps.push({d: 400, f: () => { F.targetH = 4; }});
@@ -464,30 +498,45 @@ function startDemo() {
 
 // ---------- gestures (the firmware's rules, in pad units: 1.0 = full width or height) ----------
 let stroke = null, wasTouching = false;
+// Key cooldown (250 ms) and writing window (1.5 s after a scribble), as in
+// the firmware: the gesture is still recognised, but no key goes out.
+const KEY_COOLDOWN_MS = 250, WRITING_HOLD_MS = 1500;
+let lastStrokeEnd = -1e9, lastKeyEnd = -1e9, writing = false;
 function classify(s, now) {
-  const pts = s.pts, dur = now - s.t0;
-  if (pts.length < 2 || dur < 30) { pushLog('Too short: nothing'); return; }
+  const r = recognise(s, T.up > T.down && T.down >= s.t0 - 1000 ? T.up - T.down : now - s.t0);
+  lastStrokeEnd = now;
+  if (r.key) {
+    const held = writing ? 'held back: writing' : (now - lastKeyEnd < KEY_COOLDOWN_MS ? 'held back: cooldown' : null);
+    lastKeyEnd = now;
+    pushLog(held ? `${r.name}, no key (${held})` : `${r.name}: ${r.key}`);
+    return;
+  }
+  if (r.scribble) writing = true;
+  pushLog(r.text);
+}
+function recognise(s, dur) {
+  const pts = s.pts;
+  if (pts.length < 1 || dur < 30) return {text: 'Too short: nothing'};
   const a = pts[0], b = pts[pts.length - 1], dx = b[0] - a[0], dy = b[1] - a[1];
   let path = 0, far = 0;
   for (let i = 1; i < pts.length; i++) {
     path += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
     far = Math.max(far, Math.hypot(pts[i][0] - a[0], pts[i][1] - a[1]));
   }
-  if (dur < 300 && far <= 0.15) { pushLog('Tap: play / pause'); return; }
+  if (dur < 300 && far <= 0.15) return {name: 'Tap', key: 'play / pause'};
   const ax = Math.abs(dx), ay = Math.abs(dy), dom = Math.max(ax, ay), minor = Math.min(ax, ay);
   if (dom > 0.35 && dom > 2 * minor && dur < 900 && path < 1.6 * Math.hypot(dx, dy)) {
-    if (ax >= ay) pushLog(dx > 0 ? 'Swipe right: next track' : 'Swipe left: previous track');
-    else pushLog(dy < 0 ? 'Swipe up: volume up' : 'Swipe down: volume down');
-    return;
+    if (ax >= ay) return dx > 0 ? {name: 'Swipe right', key: 'next track'} : {name: 'Swipe left', key: 'previous track'};
+    return dy < 0 ? {name: 'Swipe up', key: 'volume up'} : {name: 'Swipe down', key: 'volume down'};
   }
-  if (far <= 0.15) { pushLog('Hold: nothing'); return; }
-  if (path >= 0.2) { pushLog('Writing: stroke sent to the phone for handwriting'); return; }
-  pushLog('Too short: nothing');
+  if (far <= 0.15) return {text: 'Hold: nothing'};
+  if (path >= 0.2) return {text: 'Writing: stroke sent to the phone for handwriting', scribble: true};
+  return {text: 'Too short: nothing'};
 }
 
 // ---------- loop ----------
 const rows = new Float32Array(5), cols = new Float32Array(5);
-let last = performance.now(), frameN = 0, visible = false, rafId = 0, idleFrames = 0;
+let last = performance.now(), frameN = 0, visible = false, rafId = 0, idleFrames = 0, demoPending = false;
 function resize() {
   const r = stage.getBoundingClientRect(); if (!r.width || !r.height) return;
   renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(1, r.height); camera.updateProjectionMatrix(); requestRender();
@@ -502,8 +551,8 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; frameN++;
   if (demo) {
     let st = demo.steps[demo.i]; let p = (now - demo.s) / st.d;
-    while (p >= 1) { st.f(1); demo.i++; demo.s += st.d; if (demo.i >= demo.steps.length) { demo = null; break; } st = demo.steps[demo.i]; p = (now - demo.s) / st.d; }
-    if (demo) st.f(Math.max(0, p));
+    while (p >= 1) { st.f(1, demo.s); demo.i++; demo.s += st.d; if (demo.i >= demo.steps.length) { demo = null; break; } st = demo.steps[demo.i]; p = (now - demo.s) / st.d; }
+    if (demo) st.f(Math.max(0, p), demo.s);
   }
   F.h += (F.targetH - F.h) * Math.min(1, dt * 20); if (F.targetH === 0 && F.h < 0.01) F.h = 0;
   const d = geo, touching = F.targetH === 0 && F.h < 0.03;
@@ -533,7 +582,10 @@ function frame(now) {
   estMark.visible = est.x !== null && est.z !== null; if (estMark.visible) { estMark.position.x = est.x; estMark.position.z = est.z; }
 
   // Strokes in pad units: x 0..1 left to right, y 0..1 from row 0 (the knee, "up").
-  if (touching && !wasTouching) { stroke = {pts: [], t0: now}; trailReal.reset(); trailEst.reset(); }
+  if (touching && !wasTouching) {
+    if (writing && now - lastStrokeEnd >= WRITING_HOLD_MS) writing = false;
+    stroke = {pts: [], t0: now}; trailReal.reset(); trailEst.reset();
+  }
   if (touching && stroke) {
     trailReal.push(F.x, d.topY + 0.02, F.z);
     if (est.x !== null && est.z !== null) { stroke.pts.push([(est.x + d.w / 2) / d.w, (est.z + d.h / 2) / d.h]); trailEst.push(est.x, d.topY + 0.04, est.z); }
@@ -544,9 +596,12 @@ function frame(now) {
   if (tween) { const p = Math.min(1, (now - tween.s) / tween.d), e = 1 - Math.pow(1 - p, 3); camera.position.lerpVectors(tween.p0, tween.p1, e); controls.target.lerpVectors(tween.t0, tween.t1, e); if (p >= 1) tween = null; }
   controls.update();
   renderer.render(scene, camera);
+  // The first frame compiles the shaders and can take a while: start the
+  // demo after it, so the slow frame does not swallow the first swipe.
+  if (demoPending) { demoPending = false; setTimeout(() => { if (!dragging && !demo && visible) startDemo(); }, 600); }
 
   // Keep going while anything moves; settle for a second after the last change.
-  const busy = demo || dragging || tween || Math.abs(F.targetH - F.h) > 0.002 || touching || highlight !== null;
+  const busy = demo || dragging || tween || Math.abs(F.targetH - F.h) > 0.002 || touching;
   if (busy) idleFrames = 0; else idleFrames++;
   if (visible && idleFrames < 60) rafId = requestAnimationFrame(frame);
 }
@@ -560,6 +615,7 @@ $('btnReset').addEventListener('click', () => flyTo(views().home));
 $('pinBody').addEventListener('click', requestRender);
 $('pinBody').addEventListener('pointerover', requestRender);
 $('pinBody').addEventListener('keydown', requestRender);
+$('pinBody').addEventListener('pointerleave', requestRender);
 
 build(); updateControlsText(); resize();
 const v0 = views().home; camera.position.copy(v0.pos); controls.target.copy(v0.tgt); controls.update();
@@ -571,8 +627,14 @@ const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mo
 let demoShown = false;
 new IntersectionObserver(entries => {
   visible = entries[0].isIntersecting;
-  if (!visible) return;
+  if (!visible) {
+    // Frames stop off screen: drop a stroke or demo in progress rather than
+    // judge it later with a stale clock.
+    demo = null; stroke = null; wasTouching = false; endDrag();
+    F.h = F.targetH = 4; trailReal.reset(); trailEst.reset();
+    return;
+  }
   resize(); requestRender();
-  if (!demoShown && !reduceMotion) { demoShown = true; setTimeout(() => { if (!dragging && !demo && visible) startDemo(); }, 600); }
+  if (!demoShown && !reduceMotion) { demoShown = true; demoPending = true; }
 }, {threshold: 0.25}).observe(stage);
 })();

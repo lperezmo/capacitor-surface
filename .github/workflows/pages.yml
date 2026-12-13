@@ -22,6 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      contents: read   # check out the site (job permissions replace the top-level ones)
       pages: write     # publish the site
       id-token: write  # prove the deploy came from this workflow
     environment:
