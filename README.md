@@ -1,5 +1,10 @@
 # Capacitor Surface
 
+[![CI](https://github.com/lperezmo/capacitor-surface/actions/workflows/ci.yml/badge.svg)](https://github.com/lperezmo/capacitor-surface/actions/workflows/ci.yml)
+
+**[Project page with an interactive 3D model](https://lperezmo.github.io/capacitor-surface/)**
+&middot; [Design](docs/design.md) &middot; [Bluetooth protocol](docs/ble-protocol.md)
+
 A finger pad worn on the right thigh while driving. Tap or swipe it for
 media keys, or write on it with a finger and the strokes go to the phone for
 handwriting. It is ten strips of kitchen foil in a 5x5 grid, sealed in
@@ -27,8 +32,9 @@ right thigh                         ESP32 (car USB)                 Android phon
 | Holding a finger still | Nothing |
 
 Every stroke, whatever it was, is also streamed to the phone over a custom
-Bluetooth characteristic. The handwriting side lives in Phone Relay, a
-separate project; `docs/ble-protocol.md` is the contract it codes against.
+Bluetooth characteristic. Turning strokes into text is the phone's job and
+is not part of this repo; `docs/ble-protocol.md` is the contract a phone
+app codes against.
 
 ## Layout
 
@@ -42,6 +48,7 @@ separate project; `docs/ble-protocol.md` is the contract it codes against.
 | `tools/ble_ota.py` | Laptop updater over Bluetooth |
 | `docs/design.md` | Signal model, gestures, OTA safety, what is left out |
 | `docs/ble-protocol.md` | The Bluetooth protocol: stroke packets, OTA commands and status codes |
+| `site/` | The [project page](https://lperezmo.github.io/capacitor-surface/) (static, deployed by `.github/workflows/pages.yml`) |
 
 ## The $2 build
 
@@ -273,6 +280,12 @@ Touch, gesture and OTA decisions live in `firmware/lib/pad_logic/`; every
 behaviour change there gets a test. CI (`.github/workflows/ci.yml`) runs both
 commands when `firmware/` changes. Pushing a `v*` tag also builds the image
 and attaches `firmware.bin` and `firmware.bin.sha256` to a GitHub release.
+
+The project page in `site/` is plain HTML, CSS and JavaScript with no build
+step; open `site/index.html` through any static server to preview it
+(`python3 -m http.server -d site`). Its 3D view uses a vendored copy of
+three.js r128 (MIT, license in `site/assets/vendor/`). The Pages workflow
+deploys it when `site/` changes on `main`.
 
 ## Troubleshooting
 

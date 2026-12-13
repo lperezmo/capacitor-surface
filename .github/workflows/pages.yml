@@ -1,0 +1,56 @@
+name: Pages
+
+# Publishes site/ to GitHub Pages. Only runs when the site (or this file)
+# changes. Pull requests build the artifact as a check; only main deploys.
+# Pages must be set to "GitHub Actions" in the repo settings first.
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/pages.yml']
+  pull_request:
+    paths: ['site/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      # Every file the page loads must be in site/, so a missing or misspelled
+      # asset fails here instead of on the live site.
+      - name: Check local assets
+        run: |
+          cd site
+          missing=0
+          for f in $(grep -ohE '(src|href)="[^"#:]+"' index.html | sed -E 's/^(src|href)="//; s/"$//') \
+                   $(grep -ohE '"assets/[^"]+\.js"' assets/site.js | tr -d '"'); do
+            if [ ! -f "$f" ]; then echo "missing: $f"; missing=1; fi
+          done
+          exit $missing
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+          retention-days: 1
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

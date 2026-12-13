@@ -1,7 +1,7 @@
 # Bluetooth LE protocol
 
 This is the contract between the pad firmware and anything on the other end
-of the link: the Android phone (Phone Relay, a separate project) and the
+of the link: the Android phone (a separate app, not in this repo) and the
 laptop updater `tools/ble_ota.py`. Change it only together with
 `firmware/lib/pad_logic/` and its tests.
 
