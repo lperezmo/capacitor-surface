@@ -65,8 +65,10 @@ You need:
 
 Building the grid:
 
-1. Cut 10 foil strips about 1 cm wide and as long as the pad (10 to 12 cm
-   works on a thigh). Fold each one lengthwise once for strength.
+1. Cut 10 foil strips as long as the pad (10 to 12 cm works on a thigh): 5
+   about 1 cm wide for the rows and 5 about 1.5 cm wide for the columns. The
+   columns sit under the rows and need the extra width to feel the finger.
+   Fold each one lengthwise once for strength.
 2. Lay 5 strips side by side, about 1.5 cm apart, on one side of a flattened
    ziploc bag: these are the **rows**. Tape them down.
 3. Lay the other 5 at right angles on the **other** side of the same bag
@@ -133,8 +135,9 @@ Their level at reset decides how the chip starts.
 - **If the board will not boot or will not flash, unplug the grid** (all
   four column wires on those pins, or simply all ten) and try again. Plug
   it back in once the board runs.
-- GPIO0 is also the BOOT button on the DevKitC. Pressing it reads as a
-  touch on column 3.
+- GPIO0 is also the BOOT button on the DevKitC. On its own it sends nothing,
+  because a touch needs a row and a column, but pressing it while a finger
+  is on the pad pulls the reading toward column 3.
 - GPIO2 drives an onboard LED on some boards. The LED adds load and can make
   column 2 read differently from the others. The relative delta mostly
   hides it; if column 2 is still weak or noisy, check it with the `d`

@@ -87,14 +87,16 @@
   const rowBars=mkBars($('rowBars'),ROW_PINS,ROW_COLORS,'R');
   const colBars=mkBars($('colBars'),COL_PINS,COL_COLORS,'C');
 
+  // Write text only when it changes, so the outputs do not re-announce on every slider frame.
+  function setText(id,t){const e=$(id); if(e.textContent!==t) e.textContent=t;}
   function updateControlsText(){
     const d=derive();
     const cm=v=>(+v.toFixed(1))+' cm';
-    $('oW').textContent=cm(P.w);
-    $('oH').textContent=cm(P.h);
-    $('oR').textContent=`${Math.round(d.rowW*10)} mm, gap ${Math.round((d.pitchZ-d.rowW)*10)} mm`;
-    $('oC').textContent=`${Math.round(d.colW*10)} mm, gap ${Math.round((d.pitchX-d.colW)*10)} mm`;
-    $('oE').textContent=Math.round(P.explode*100)+'%';
+    setText('oW',cm(P.w));
+    setText('oH',cm(P.h));
+    setText('oR',`${Math.round(d.rowW*10)} mm, gap ${Math.round((d.pitchZ-d.rowW)*10)} mm`);
+    setText('oC',`${Math.round(d.colW*10)} mm, gap ${Math.round((d.pitchX-d.colW)*10)} mm`);
+    setText('oE',Math.round(P.explode*100)+'%');
     $('nR').textContent=d.rowCapped?'Capped: any wider and neighbors would touch.':'';
     $('nC').textContent=d.colCapped?'Capped: any wider and neighbors would touch.':'';
     const g=gridCheck(d);
@@ -110,12 +112,13 @@
     v.className=cls; v.textContent=msg;
   }
 
-  const log=[];
+  // Newest first, four at most. Screen readers hear new entries, but not the auto demo's.
   function pushLog(txt){
     $('gestureText').textContent=txt;
-    log.unshift(txt); if(log.length>4) log.pop();
-    const ul=$('log'); ul.textContent='';
-    log.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li);});
+    const ul=$('log');
+    ul.setAttribute('aria-live', demo ? 'off' : 'polite');
+    const li=document.createElement('li'); li.textContent=txt; ul.prepend(li);
+    while(ul.children.length>4) ul.lastElementChild.remove();
   }
 
   // Slider and toggle wiring; onChange rebuilds the 3D pad when there is one.
@@ -140,7 +143,7 @@
     wireSliders(null); updateControlsText();
   }
   function webglOk(){
-    try{const c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl')));}catch(_){return false;}
+    try{const c=document.createElement('canvas');const gl=window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl'));if(!gl)return false;const lose=gl.getExtension&&gl.getExtension('WEBGL_lose_context');if(lose)lose.loseContext();return true;}catch(_){return false;}
   }
   if(!window.THREE || !THREE.OrbitControls){ fallback('The 3D view could not load.'); return; }
   if(!webglOk()){ fallback('This browser has WebGL turned off, so there is no 3D view.'); return; }
@@ -397,7 +400,7 @@
   stage.addEventListener('pointerdown',ev=>{
     if(ev.target!==renderer.domElement || dragging || !ev.isPrimary || ev.button!==0) return;
     const p=padHit(ev); if(!p) return;
-    demo=null;
+    demo=null; demoStarted=true;
     dragging=true; dragId=ev.pointerId; controls.enabled=false; F.x=p.x; F.z=p.z; F.h=0; F.targetH=0;
     try{renderer.domElement.setPointerCapture(ev.pointerId);}catch(_){}
   },{capture:true});
@@ -456,20 +459,22 @@
     for(let i=1;i<pts.length;i++){const q=u(pts[i]); path+=Math.hypot(q[0]-prev[0],q[1]-prev[1]); far=Math.max(far,Math.hypot(q[0]-a[0],q[1]-a[1])); prev=q;}
     const adx=Math.abs(dx), ady=Math.abs(dy), dom=Math.max(adx,ady), minor=Math.min(adx,ady), disp=Math.hypot(dx,dy);
     let name=null, key=null;
-    if(dur<GC.tapMs&&far<=GC.tapMove){name='Tap';key='play/pause';}
+    if(dur<GC.tapMs&&far<GC.tapMove){name='Tap';key='play/pause';}
     else if(dom>GC.swipeDisp&&dom>GC.swipeRatio*minor&&dur<GC.swipeMs&&path<GC.swipePath*disp){
       if(adx>=ady){name=dx>0?'Swipe right':'Swipe left';key=dx>0?'next track':'previous track';}
       else {name=dy<0?'Swipe up':'Swipe down';key=dy<0?'volume up':'volume down';}
     }
-    else if(far<=GC.holdMove){name='Hold';}
+    else if(far<GC.holdMove){name='Hold';}
     else if(path>=GC.scribblePath){name='Scribble';}
     writing=inWindow||name==='Scribble';
     if(name==='Scribble'){pushLog('Scribble: strokes go to the phone for handwriting');return;}
     if(!name){pushLog('Too short and wobbly: nothing sent');return;}
     if(!key){pushLog('Hold: nothing sent');return;}
-    if(inWindow){pushLog(`${name}: held back, still writing`);return;}
-    if(now-lastKeyEnd<GC.cooldownMs){lastKeyEnd=now;pushLog(`${name}: held back by the cooldown`);return;}
+    // Like the firmware: every key gesture restarts the cooldown, then the writing window can hold it back.
+    const cooling=now-lastKeyEnd<GC.cooldownMs;
     lastKeyEnd=now;
+    if(cooling){pushLog(`${name}: held back by the cooldown`);return;}
+    if(inWindow){pushLog(`${name}: held back, still writing`);return;}
     pushLog(`${name}: ${key}`);
   }
 
@@ -530,7 +535,7 @@
 
   // ---------- wiring up ----------
   wireSliders(build);
-  $('btnDemo').addEventListener('click',()=>{startDemo();});
+  $('btnDemo').addEventListener('click',()=>{demoStarted=true; startDemo();});
   $('btnTop').addEventListener('click',()=>flyTo(views().top));
   $('btnTab').addEventListener('click',()=>flyTo(views().tab));
   $('btnReset').addEventListener('click',()=>flyTo(views().home));
@@ -544,7 +549,7 @@
     visible=entries.some(e=>e.isIntersecting);
     if(visible){
       startLoop();
-      if(!demoStarted){demoStarted=true; if(!reduceMotion) setTimeout(()=>{ if(!dragging&&!demo) startDemo(); },700);}
+      if(!demoStarted&&!reduceMotion) setTimeout(()=>{ if(visible&&!demoStarted&&!dragging&&!demo){ demoStarted=true; startDemo(); } },700);
     }
     else {
       // Leaving the screen drops any demo or stroke in progress, so nothing replays on return.

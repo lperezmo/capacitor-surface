@@ -115,6 +115,9 @@ tbody tr:last-child td{border-bottom:0}
 th{font-size:12.5px;color:var(--muted);font-weight:650;text-transform:uppercase;letter-spacing:.05em;background:var(--surface2)}
 td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .tag{display:inline-flex;align-items:center;gap:8px}
+.tablenote{margin:12px 0 0;color:var(--muted);font-size:14px}
+.pinbtn{all:unset;cursor:pointer;border-radius:4px}
+.pinbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .dot{width:11px;height:11px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.25)}
 .pill{display:inline-block;font-size:12px;font-weight:600;color:var(--warn);border:1px solid currentColor;border-radius:999px;padding:0 8px;white-space:nowrap}
 #pinTable tbody tr{cursor:pointer}
@@ -149,8 +152,8 @@ ul.parts li::before{content:"";width:8px;height:8px;margin-top:9px;border-radius
 .stagecol{position:sticky;top:76px}
 @media (max-width:980px){.demo{grid-template-columns:minmax(0,1fr)}.stagecol{position:static}}
 #stage{position:relative;height:min(72vh,680px);min-height:340px;border-radius:var(--radius);overflow:hidden;background:var(--stage);border:1px solid var(--line);box-shadow:var(--shadow)}
-@media (max-width:980px){#stage{height:56vh}}
-#stage canvas{display:block;width:100%;height:100%}
+@media (max-width:980px){#stage{height:50vh}}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
 .chip{position:absolute;background:rgba(18,21,26,.84);color:#f2f4f6;border-radius:10px;padding:7px 11px;font-size:13px;pointer-events:none;max-width:calc(100% - 20px);line-height:1.4}
 .chips{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
 .chips .chip{position:static}
@@ -226,7 +229,7 @@ footer a:hover{color:var(--text)}
   <div class="container">
     <span class="eyebrow">ESP32 firmware and build guide</span>
     <h1>A $2 touch pad you wear on your leg.</h1>
-    <p class="lede">Ten strips of kitchen foil, two ziploc bags and a spare classic ESP32. Tap or swipe it for media keys while you drive, or write on it with a finger and the strokes go to your phone for handwriting. Bluetooth LE only, with no Wi-Fi anywhere, not even for updates.</p>
+    <p class="lede">Ten strips of kitchen foil, two ziploc bags and a spare classic ESP32. Tap or swipe it for media keys while you drive, or write on it with a finger and every stroke streams to your phone for a handwriting app to read. Bluetooth LE only, with no Wi-Fi anywhere, not even for updates.</p>
     <div class="cta">
       <a class="btn primary" href="#model"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7l9 5 9-5-9-5z"/><path d="m3 17 9 5 9-5"/><path d="m3 12 9 5 9-5"/></svg>Try the 3D model</a>
       <a class="btn" href="#build">Build one</a>
@@ -266,6 +269,7 @@ footer a:hover{color:var(--text)}
           <tr><td>Holding a finger still</td><td>Nothing</td></tr>
         </tbody>
       </table>
+      <p class="tablenote">Media keys work with any Android phone. Turning strokes into text needs a phone app that reads the stroke stream described in <a href="https://github.com/lperezmo/capacitor-surface/blob/main/docs/ble-protocol.md">docs/ble-protocol.md</a>; this repo is the pad side only.</p>
     </div>
   </div>
 </section>
@@ -277,10 +281,10 @@ footer a:hover{color:var(--text)}
     <p class="intro">Drag a finger across the pad to write; drag anywhere else to spin the view. The bars show what each strip feels, and the grid check presses a fingertip at about a thousand spots to find blind spots for the sizes you pick.</p>
     <div class="demo">
       <div class="stagecol">
-        <div id="stage" role="group" aria-label="Interactive 3D model of the foil touch grid, the ESP32 board and a banana for scale">
+        <div id="stage" tabindex="-1" role="group" aria-label="Interactive 3D model of the foil touch grid, the ESP32 board and a banana for scale">
           <div id="stageMsg">Loading the 3D model...</div>
           <div class="chips">
-            <div class="chip" id="gestureChip" hidden aria-live="polite">Phone gets: <b id="gestureText">nothing yet</b></div>
+            <div class="chip" id="gestureChip" hidden>Phone gets: <b id="gestureText">nothing yet</b></div>
             <div class="chip" id="hint" hidden>Drag on the pad to write. Drag outside it to spin. Click the view, then scroll or pinch to zoom.</div>
           </div>
           <div class="stagebtns" id="stageBtns" hidden>
@@ -297,7 +301,7 @@ footer a:hover{color:var(--text)}
           <div class="ctl"><label for="sW">Pad width</label><output id="oW" for="sW"></output><input type="range" id="sW" min="8" max="20" step="0.5" value="12"></div>
           <div class="ctl"><label for="sH">Pad height</label><output id="oH" for="sH"></output><input type="range" id="sH" min="6" max="15" step="0.5" value="9"></div>
           <div class="ctl"><label for="sR">Row strip width (top layer)</label><output id="oR" for="sR"></output><input type="range" id="sR" min="3" max="30" step="1" value="10"><div class="note" id="nR"></div></div>
-          <div class="ctl"><label for="sC">Column strip width (bottom layer)</label><output id="oC" for="sC"></output><input type="range" id="sC" min="3" max="40" step="1" value="16"><div class="note" id="nC"></div></div>
+          <div class="ctl"><label for="sC">Column strip width (bottom layer)</label><output id="oC" for="sC"></output><input type="range" id="sC" min="3" max="40" step="1" value="15"><div class="note" id="nC"></div></div>
           <div class="ctl"><label for="sE">Pull the layers apart</label><output id="oE" for="sE"></output><input type="range" id="sE" min="0" max="100" step="1" value="30"></div>
           <div class="toggles">
             <label><input type="checkbox" id="tBanana" checked> Banana</label>
@@ -317,7 +321,7 @@ footer a:hover{color:var(--text)}
             <dt>Position guess</dt><dd id="rEst">none</dd>
             <dt>Off by</dt><dd id="rErr">-</dd>
           </dl>
-          <ul id="log" aria-live="polite"></ul>
+          <ul id="log" role="log" aria-live="polite"></ul>
         </div>
         <div class="card">
           <h3>Grid check</h3>
@@ -359,7 +363,7 @@ footer a:hover{color:var(--text)}
     </div>
     <h3 style="margin:28px 0 12px">Steps</h3>
     <ol class="steps">
-      <li><b>Cut the strips</b><span>Cut 10 foil strips about 1 cm wide and as long as the pad (10 to 12 cm works on a thigh). Fold each one lengthwise once for strength.</span></li>
+      <li><b>Cut the strips</b><span>Cut 10 foil strips as long as the pad (10 to 12 cm works on a thigh): 5 about 1 cm wide for the rows and 5 about 1.5 cm wide for the columns, which sit under the rows and need the extra width to feel the finger. Fold each one lengthwise once for strength.</span></li>
       <li><b>Lay the rows</b><span>Lay 5 strips side by side, about 1.5 cm apart, on one side of a flattened ziploc bag and tape them down.</span></li>
       <li><b>Lay the columns</b><span>Lay the other 5 at right angles on the other side of the same bag layer. The bag plastic keeps rows and columns apart: a row must never touch a column.</span></li>
       <li><b>Attach the wires</b><span>Strip the end of a jumper wire, fold the end of a foil strip around the bare wire a few times and tape it tight. Foil cannot be soldered, so the tape is the joint. Press it hard.</span></li>
@@ -392,7 +396,7 @@ footer a:hover{color:var(--text)}
       <h3>Boot pins: read this before you flash</h3>
       <ul>
         <li>GPIO0, GPIO2, GPIO12 and GPIO15 are the ESP32's boot strapping pins. <b>If the board will not boot or will not flash, unplug the grid</b>, then plug it back in once the board runs.</li>
-        <li>GPIO0 is also the BOOT button on the DevKitC. Pressing it reads as a touch on column 3.</li>
+        <li>GPIO0 is also the BOOT button on the DevKitC. On its own it sends nothing, because a touch needs a row and a column, but pressing it while a finger is on the pad pulls the reading toward column 3.</li>
         <li>GPIO12 high at boot selects 1.8 V flash and the board will not start. A foil strip only adds a little capacitance, but it must never touch anything at 3.3 V.</li>
         <li>Some 30-pin boards do not bring GPIO0 out to the header. Use a 38-pin DevKitC.</li>
       </ul>

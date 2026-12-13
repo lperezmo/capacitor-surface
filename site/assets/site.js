@@ -45,14 +45,18 @@
     var add = function (id, name, p, color) {
       var tr = el("tr");
       tr.dataset.id = id;
-      tr.tabIndex = 0;
       var td1 = el("td");
+      // The button gives keyboard and screen reader users the same jump as a click on the row.
+      var btn = el("button", "pinbtn");
+      btn.type = "button";
+      btn.setAttribute("aria-label", "Show " + name + " on the 3D model");
       var tag = el("span", "tag");
       var dot = el("span", "dot");
       dot.style.background = color;
       tag.appendChild(dot);
       tag.appendChild(document.createTextNode(name + (p.note ? " (" + p.note + ")" : "")));
-      td1.appendChild(tag);
+      btn.appendChild(tag);
+      td1.appendChild(btn);
       tr.appendChild(td1);
       tr.appendChild(el("td", "num", "GPIO" + p.g));
       tr.appendChild(el("td", "num", p.t));
@@ -66,19 +70,23 @@
       tr.addEventListener("pointerleave", function () {
         if (!pinned && CS.highlight === id) setOn(null);
       });
+      btn.addEventListener("focus", function () {
+        pinned = false;
+        setOn(id);
+      });
+      btn.addEventListener("blur", function () {
+        if (!pinned && CS.highlight === id) setOn(null);
+      });
       var jump = function () {
         pinned = true;
         setOn(id);
         var m = document.getElementById("model");
         if (m) m.scrollIntoView();
+        var st = document.getElementById("stage");
+        if (st) st.focus({ preventScroll: true });
       };
+      // A click on the button bubbles here too, so one listener covers both.
       tr.addEventListener("click", jump);
-      tr.addEventListener("keydown", function (ev) {
-        if (ev.key === "Enter" || ev.key === " ") {
-          ev.preventDefault();
-          jump();
-        }
-      });
       rows.push(tr);
       tbody.appendChild(tr);
     };
