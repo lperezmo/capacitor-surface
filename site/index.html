@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Capacitor Surface: a foil touch pad for the car, on a classic ESP32</title>
+<meta name="description" content="Ten strips of kitchen foil in a ziploc bag, read by a classic ESP32's touch pins. Tap and swipe for media keys, or write with a finger and the strokes go to an Android phone over Bluetooth LE.">
+<meta name="theme-color" content="#f5f3ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111317" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://lperezmo.github.io/capacitor-surface/">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Capacitor Surface">
+<meta property="og:description" content="A $2 foil touch pad on a classic ESP32: tap and swipe for media keys, write with a finger, Bluetooth LE only.">
+<meta property="og:url" content="https://lperezmo.github.io/capacitor-surface/">
+<meta property="og:image" content="https://lperezmo.github.io/capacitor-surface/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="3D model of the foil touch grid wired to an ESP32, with a banana for scale">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor" opacity=".14"/><g fill="currentColor" opacity=".45"><rect x="6.6" y="5" width="1.8" height="22" rx=".9"/><rect x="11.1" y="5" width="1.8" height="22" rx=".9"/><rect x="15.6" y="5" width="1.8" height="22" rx=".9"/><rect x="20.1" y="5" width="1.8" height="22" rx=".9"/><rect x="24.6" y="5" width="1.8" height="22" rx=".9"/></g><g fill="currentColor"><rect x="5" y="6.6" width="22" height="1.8" rx=".9"/><rect x="5" y="11.1" width="22" height="1.8" rx=".9"/><rect x="5" y="15.6" width="22" height="1.8" rx=".9"/><rect x="5" y="20.1" width="22" height="1.8" rx=".9"/><rect x="5" y="24.6" width="22" height="1.8" rx=".9"/></g></symbol>
+</svg>
+
+<header class="nav">
+  <div class="container">
+    <a class="brand" href="#top"><svg style="color:var(--accent)"><use href="#i-grid"/></svg>Capacitor Surface</a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#simulator">3D model</a>
+      <a href="#how">How it works</a>
+      <a href="#build">Build</a>
+      <a href="#flash">Flash</a>
+      <a class="btn small" href="https://github.com/lperezmo/capacitor-surface"><svg><use href="#i-github"/></svg>GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="container">
+      <div class="hero-grid">
+      <div>
+      <ul class="eyebrow" aria-label="Project tags"><li>Classic ESP32</li><li>Bluetooth LE</li><li>MIT licensed</li></ul>
+      <h1>A $2 touch pad made of kitchen foil.</h1>
+      <p class="lede">Ten strips of foil sealed in a ziploc bag, read by the touch pins of a spare ESP32. Worn on the thigh while driving: tap or swipe for media keys, or write with a finger and the strokes go to an Android phone for handwriting.</p>
+      <div class="cta">
+        <a class="btn primary" href="#simulator">Try the 3D model</a>
+        <a class="btn" href="https://github.com/lperezmo/capacitor-surface"><svg><use href="#i-github"/></svg>Source on GitHub</a>
+      </div>
+      </div>
+      <a class="hero-shot" href="#simulator" aria-label="Open the interactive 3D model"><img src="assets/hero.png" width="1200" height="631" alt="3D model of the foil grid in its ziploc bags, wired to an ESP32, with a banana for scale"></a>
+      </div>
+      <ul class="facts">
+        <li><b>5 x 5</b><span>foil grid, 10 touch pins</span></li>
+        <li><b>50 Hz</b><span>scan of every strip</span></li>
+        <li><b>0</b><span>lines of Wi-Fi code</span></li>
+        <li><b>SHA-256</b><span>checked before any update boots</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block alt" id="simulator">
+    <div class="container">
+      <div class="section-head">
+        <p class="kicker">Interactive</p>
+        <h2>Write on the pad, see what the ESP32 feels</h2>
+        <p>The pad at real scale, banana included. Drag a finger across it to write, or drag anywhere else to turn the view. Resize the strips and the grid check tells you where the blind spots are.</p>
+      </div>
+
+      <div class="sim">
+        <div class="stagecol">
+          <div id="stage">
+            <div id="simErr">The 3D view could not start in this browser. The sliders, signal check and pin map still work.</div>
+            <div class="chip" id="gestureChip" aria-live="polite">Phone gets: <b id="gestureText">nothing yet</b></div>
+            <div class="chip" id="hint">Drag on the pad to write. Drag outside it to turn the view.</div>
+            <div class="stage-btns">
+              <button class="primary" id="btnDemo" type="button">Play demo</button>
+              <button id="btnTab" type="button">Wire close-up</button>
+              <button id="btnTop" type="button">Top view</button>
+              <button id="btnReset" type="button">Reset view</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="side">
+          <div class="card">
+            <h3>Size it</h3>
+            <div class="ctl"><label for="sW">Pad width</label><output id="oW" for="sW"></output><input type="range" id="sW" min="8" max="20" step="0.5" value="12"></div>
+            <div class="ctl"><label for="sH">Pad height</label><output id="oH" for="sH"></output><input type="range" id="sH" min="6" max="15" step="0.5" value="9"></div>
+            <div class="ctl"><label for="sR">Row strip width (top layer)</label><output id="oR" for="sR"></output><input type="range" id="sR" min="3" max="30" step="1" value="10"><div class="note" id="nR"></div></div>
+            <div class="ctl"><label for="sC">Column strip width (bottom layer)</label><output id="oC" for="sC"></output><input type="range" id="sC" min="3" max="40" step="1" value="16"><div class="note" id="nC"></div></div>
+            <div class="ctl"><label for="sE">Pull the layers apart</label><output id="oE" for="sE"></output><input type="range" id="sE" min="0" max="100" step="1" value="30"></div>
+            <div class="toggles">
+              <label><input type="checkbox" id="tBanana" checked> Banana</label>
+              <label><input type="checkbox" id="tBags" checked> Ziploc bags</label>
+              <label><input type="checkbox" id="tFoam" checked> Foam backer</label>
+            </div>
+            <p class="small muted" style="margin:8px 0 0">Pulled apart is only for looking. In the real pad a single bag wall sits between the rows and the columns.</p>
+          </div>
+
+          <div class="card">
+            <h3>What the ESP32 feels</h3>
+            <div class="sub">Rows, top foil</div>
+            <div class="bars" id="rowBars"></div>
+            <div class="sub">Columns, bottom foil</div>
+            <div class="bars" id="colBars"></div>
+            <dl class="readout">
+              <dt>Finger</dt><dd id="rFinger">off the pad</dd>
+              <dt>ESP32 guess</dt><dd id="rEst">none</dd>
+              <dt>Off by</dt><dd id="rErr">-</dd>
+            </dl>
+            <ul id="gestureLog" aria-label="Recent gestures"></ul>
+          </div>
+
+          <div class="card">
+            <h3>Grid check</h3>
+            <div class="stats">
+              <div class="stat"><div class="n" id="stDead">0%</div><div class="l">blind spots</div></div>
+              <div class="stat"><div class="n" id="stErr">0 mm</div><div class="l">average miss</div></div>
+              <div class="stat"><div class="n" id="stCol">0%</div><div class="l">columns feel</div></div>
+            </div>
+            <p id="verdict" aria-live="polite"></p>
+            <p class="small muted" style="margin:6px 0 0">A fingertip pressed at about a thousand spots on the pad. A blind spot is where a row or a column feels nothing, so the ESP32 cannot place the finger.</p>
+          </div>
+
+          <div class="card">
+            <h3>Pin map</h3>
+            <table class="simpins">
+              <thead><tr><th>Strip</th><th>Pin</th><th>Touch</th><th><span class="visually-hidden">Note</span></th></tr></thead>
+              <tbody id="pinBody"></tbody>
+            </table>
+            <p class="small muted" style="margin:8px 0 0">Hover or tap a row to light its strip and wire.</p>
+          </div>
+        </div>
+      </div>
+      <p class="small muted" style="font-size:13px;margin:14px 0 0">The model is a simplified picture of the firmware's signal and gesture rules, for sizing a pad. The real thresholds are in <a href="https://github.com/lperezmo/capacitor-surface/blob/main/docs/design.md">docs/design.md</a>.</p>
+    </div>
+  </section>
+
+  <section class="block" id="gestures">
+    <div class="container">
+      <div class="section-head">
+        <p class="kicker">Gestures</p>
+        <h2>Five keys, and handwriting</h2>
+        <p>One result per stroke, decided when the finger lifts. A held finger, a resting leg or a noisy strip never repeats a key on its own.</p>
+      </div>
+      <div class="gestures">
+        <div class="gesture"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="22" cy="22" r="6" fill="currentColor"/><circle cx="22" cy="22" r="13" opacity=".35"/></svg><div><b>Tap</b><span>Play / pause</span></div></div>
+        <div class="gesture"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 22h28M28 14l8 8-8 8"/></svg><div><b>Swipe right</b><span>Next track</span></div></div>
+        <div class="gesture"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M36 22H8M16 14l-8 8 8 8"/></svg><div><b>Swipe left</b><span>Previous track</span></div></div>
+        <div class="gesture"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 36V8M14 16l8-8 8 8"/></svg><div><b>Swipe up</b><span>Volume up (toward the knee)</span></div></div>
+        <div class="gesture"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 8v28M14 28l8 8 8-8"/></svg><div><b>Swipe down</b><span>Volume down (toward the hip)</span></div></div>
+        <div class="gesture wide"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 30c4-14 8-16 10-8s4 10 7 2 5-14 8-6 4 10 7 4"/></svg><div><b>Write</b><span>No key. The stroke streams to the phone for handwriting recognition.</span></div></div>
+        <div class="gesture"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="22" cy="22" r="13"/><path d="M13 31L31 13"/></svg><div><b>Hold still</b><span>Nothing</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt" id="how">
+    <div class="container">
+      <div class="section-head">
+        <p class="kicker">How it works</p>
+        <h2>From foil to phone in four steps</h2>
+        <p>Every decision lives in a plain C++17 library with no Arduino code, tested on the PC. The board code only samples pins and moves bytes.</p>
+      </div>
+      <ol class="pipeline">
+        <li><h3>Foil grid</h3><p>Five row strips over five column strips, one bag wall apart. A finger near a strip lowers its <code>touchRead()</code> value.</p></li>
+        <li><h3>Touch grid</h3><p>Every 20 ms: relative drop from a learned baseline, hysteresis and debounce, then a weighted centroid. A row with no column is a leg, not a finger.</p></li>
+        <li><h3>Gestures and strokes</h3><p>The classifier picks one result per stroke. Every stroke is also packed into points and streamed, whatever it was.</p></li>
+        <li><h3>Phone</h3><p>Media keys go out as a Bluetooth HID device. Strokes arrive on a custom characteristic for handwriting.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="safety">
+    <div class="container">
+      <div class="section-head">
+        <p class="kicker">Built for the car</p>
+        <h2>Quiet when it should be, locked when it matters</h2>
+      </div>
+      <div class="grid-3">
+        <div class="feature"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg></div><h3>Bluetooth LE only</h3><p>No Wi-Fi in the firmware at all, not even for updates. The pad is a HID device plus two small custom services.</p></div>
+        <div class="feature"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></div><h3>Two-minute pairing window</h3><p>New devices can pair only in the first two minutes after power-up, or before any phone has paired. Later, a stranger in the parking lot, or a device claiming a paired phone's address, is refused.</p></div>
+        <div class="feature"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><h3>Verified updates</h3><p>Over an encrypted, bonded link only. The image is written to the spare slot and boots only after its size and SHA-256 match. Any failure leaves the old firmware running.</p></div>
+        <div class="feature"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h4l2-6 4 12 2-6h4"/></svg></div><h3>No key spam</h3><p>One result per stroke, a cooldown between keys, and a stuck guard that drops any touch over 8 seconds.</p></div>
+        <div class="feature"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 00-4 0v5M14 10V4a2 2 0 00-4 0v6M10 10.5V6a2 2 0 00-4 0v8a8 8 0 0016 0v-2a2 2 0 00-4 0"/></svg></div><h3>Palm and leg rejection</h3><p>A single axis lit, or most of the strips at once, is a seat belt, a forearm or a flat palm. Neither starts a stroke.</p></div>
+        <div class="feature"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 006.2 21.5h11.6a2 2 0 001.7-3L14 9V3"/><path d="M7 15h10"/></svg></div><h3>Tested on the PC</h3><p>Touch, gesture, pairing and update logic run as unit tests on every change, then CI builds the full ESP32 image.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt" id="build">
+    <div class="container">
+      <div class="section-head">
+        <p class="kicker">Build it</p>
+        <h2>An afternoon and a kitchen drawer</h2>
+        <p>No soldering, no resistors, no ground wire to the pad. The full guide, with wire routing and troubleshooting, is in the <a href="https://github.com/lperezmo/capacitor-surface#the-2-build">README</a>.</p>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="panel">
+            <h3>You need</h3>
+            <ul>
+              <li>A classic ESP32 board, the 38-pin DevKitC kind (<code>esp32dev</code>). Not an S3 or C3: their touch pins are different.</li>
+              <li>Kitchen aluminium foil and clear packing tape</li>
+              <li>Two or three zip-top bags</li>
+              <li>10 female-to-male jumper wires</li>
+              <li>A USB cable to the car's USB port, and a strap for the leg</li>
+            </ul>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <h3>Steps</h3>
+            <ol>
+              <li>Cut 5 row strips about 1 cm wide and 5 column strips about 1.6 cm wide, each 2 cm longer than the pad. A 12 x 9 cm pad reads well; the 3D model above checks other sizes.</li>
+              <li>Tape the rows evenly spaced on one side of a flat bag.</li>
+              <li>Tape the columns at right angles on the other side of the same bag layer. They sit under the rows, so they need the extra width to feel a finger. A row must never touch a column.</li>
+              <li>Fold each strip's end around a bare jumper wire and tape it tight. The tape is the joint.</li>
+              <li>Slide it all into a second bag, wires out through the zipper, and seal it.</li>
+            </ol>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <h3>Wiring</h3>
+            <table class="pins">
+              <thead><tr><th>Strip</th><th>GPIO</th><th>Touch</th><th><span class="visually-hidden">Note</span></th></tr></thead>
+              <tbody>
+                <tr><td><span class="swatch" style="background:#e5484d"></span>Row 0 (toward the knee)</td><td>4</td><td>T0</td><td></td></tr>
+                <tr><td><span class="swatch" style="background:#f5a524"></span>Row 1</td><td>13</td><td>T4</td><td></td></tr>
+                <tr><td><span class="swatch" style="background:#f2d21b"></span>Row 2</td><td>14</td><td>T6</td><td></td></tr>
+                <tr><td><span class="swatch" style="background:#46a758"></span>Row 3</td><td>27</td><td>T7</td><td></td></tr>
+                <tr><td><span class="swatch" style="background:#3e8ed0"></span>Row 4 (toward the hip)</td><td>32</td><td>T9</td><td></td></tr>
+                <tr><td><span class="swatch" style="background:#8e4ec6"></span>Column 0 (left edge)</td><td>33</td><td>T8</td><td></td></tr>
+                <tr><td><span class="swatch" style="background:#9ba1a6"></span>Column 1</td><td>15</td><td>T3</td><td><span class="tag-boot">boot pin</span></td></tr>
+                <tr><td><span class="swatch" style="background:#f4f4f4"></span>Column 2</td><td>2</td><td>T2</td><td><span class="tag-boot">boot pin</span></td></tr>
+                <tr><td><span class="swatch" style="background:#8d5a3b"></span>Column 3</td><td>0</td><td>T1</td><td><span class="tag-boot">boot pin</span></td></tr>
+                <tr><td><span class="swatch" style="background:#e93d82"></span>Column 4 (right edge)</td><td>12</td><td>T5</td><td><span class="tag-boot">boot pin</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout"><b>Boot pins.</b> GPIO 0, 2, 12 and 15 decide how the ESP32 starts. If the board will not boot or flash, unplug the grid, flash, then plug it back in.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="flash">
+    <div class="container">
+      <div class="section-head">
+        <p class="kicker">Flash and update</p>
+        <h2>USB once, Bluetooth after that</h2>
+        <p>Needs <a href="https://docs.platformio.org/en/latest/core/installation/index.html">PlatformIO</a> for the firmware and <a href="https://docs.astral.sh/uv/">uv</a> for the updater. Pair the phone within two minutes of powering the pad: it shows up as <b>Capacitor Surface</b>, with no PIN.</p>
+      </div>
+      <div class="grid-2">
+        <div class="code"><span class="label">First flash over USB</span><button class="copy" type="button">Copy</button><pre><code>git clone https://github.com/lperezmo/capacitor-surface
+cd capacitor-surface
+pio run -d firmware -e esp32 -t upload
+pio device monitor -d firmware</code></pre></div>
+        <div class="code"><span class="label">Later updates over Bluetooth</span><button class="copy" type="button">Copy</button><pre><code>pio run -d firmware -e esp32
+uv run tools/ble_ota.py firmware/.pio/build/esp32/firmware.bin</code></pre></div>
+      </div>
+      <div class="grid-3" style="margin-top:8px">
+        <div class="feature"><h3>Tune it</h3><p>In the serial monitor, <code>d</code> streams every strip's signal, <code>c</code> recalibrates and <code>s</code> prints status.</p></div>
+        <div class="feature"><h3>Read the design</h3><p><a href="https://github.com/lperezmo/capacitor-surface/blob/main/docs/design.md">docs/design.md</a>: signal model, gesture rules, update safety and known gaps.</p></div>
+        <div class="feature"><h3>Build the phone side</h3><p><a href="https://github.com/lperezmo/capacitor-surface/blob/main/docs/ble-protocol.md">docs/ble-protocol.md</a>: stroke packets, update commands and status codes.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <span>Capacitor Surface. Open source under the <a href="https://github.com/lperezmo/capacitor-surface/blob/main/LICENSE">MIT license</a>.</span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/lperezmo/capacitor-surface">GitHub</a>
+      <a href="https://github.com/lperezmo/capacitor-surface#readme">README</a>
+      <a href="https://github.com/lperezmo/capacitor-surface/blob/main/site/vendor/LICENSE-three.txt">three.js license</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="vendor/three.min.js" defer></script>
+<script src="vendor/OrbitControls.js" defer></script>
+<script src="assets/sim.js" defer></script>
+<script src="assets/page.js" defer></script>
+</body>
+</html>

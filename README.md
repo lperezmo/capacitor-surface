@@ -1,5 +1,7 @@
 # Capacitor Surface
 
+**[Project page and interactive 3D model](https://lperezmo.github.io/capacitor-surface/)**
+
 A finger pad worn on the right thigh while driving. Tap or swipe it for
 media keys, or write on it with a finger and the strokes go to the phone for
 handwriting. It is ten strips of kitchen foil in a 5x5 grid, sealed in
@@ -42,6 +44,7 @@ separate project; `docs/ble-protocol.md` is the contract it codes against.
 | `tools/ble_ota.py` | Laptop updater over Bluetooth |
 | `docs/design.md` | Signal model, gestures, OTA safety, what is left out |
 | `docs/ble-protocol.md` | The Bluetooth protocol: stroke packets, OTA commands and status codes |
+| `site/` | The project page on GitHub Pages, with the interactive 3D model of the pad |
 
 ## The $2 build
 
@@ -271,7 +274,9 @@ pio run -e esp32     # full firmware build
 
 Touch, gesture and OTA decisions live in `firmware/lib/pad_logic/`; every
 behaviour change there gets a test. CI (`.github/workflows/ci.yml`) runs both
-commands when `firmware/` changes. Pushing a `v*` tag also builds the image
+commands when `firmware/` changes. The project page in `site/` is static
+HTML (no build step); `.github/workflows/pages.yml` publishes it to GitHub
+Pages when `site/` changes on `main`. Pushing a `v*` tag also builds the image
 and attaches `firmware.bin` and `firmware.bin.sha256` to a GitHub release.
 
 ## Troubleshooting
@@ -300,3 +305,8 @@ and attaches `firmware.bin` and `firmware.bin.sha256` to a GitHub release.
   what is deliberately left out and known gaps.
 - [docs/ble-protocol.md](docs/ble-protocol.md): the Bluetooth contract
   (stroke packets, OTA commands, status codes, a full update sequence).
+
+## License
+
+MIT, see [LICENSE](LICENSE). The project page vendors three.js r128 (MIT,
+`site/vendor/LICENSE-three.txt`).
