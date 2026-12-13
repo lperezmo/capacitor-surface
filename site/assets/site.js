@@ -35,6 +35,7 @@
   var tbody = document.querySelector("#pinTable tbody");
   if (tbody) {
     var rows = [];
+    var pinned = false; // a click keeps the strip lit after the page scrolls away
     var setOn = function (id) {
       CS.highlight = id;
       rows.forEach(function (r) {
@@ -59,12 +60,14 @@
       if (p.boot) td4.appendChild(el("span", "pill", "boot pin"));
       tr.appendChild(td4);
       tr.addEventListener("pointerenter", function () {
+        pinned = false;
         setOn(id);
       });
       tr.addEventListener("pointerleave", function () {
-        if (CS.highlight === id) setOn(null);
+        if (!pinned && CS.highlight === id) setOn(null);
       });
       var jump = function () {
+        pinned = true;
         setOn(id);
         var m = document.getElementById("model");
         if (m) m.scrollIntoView();
@@ -117,8 +120,13 @@
     if (!srcs.length) return done();
     var s = document.createElement("script");
     s.src = srcs[0];
-    s.onload = s.onerror = function () {
+    s.onload = function () {
       loadSeq(srcs.slice(1), done);
+    };
+    s.onerror = function () {
+      loadSeq(srcs.slice(1), function () {
+        done(srcs[0]);
+      });
     };
     document.body.appendChild(s);
   }
@@ -126,7 +134,10 @@
     if (started) return;
     started = true;
     loadSeq(["assets/vendor/three.min.js", "assets/vendor/OrbitControls.js"], function () {
-      loadSeq(["assets/grid3d.js"], function () {});
+      loadSeq(["assets/grid3d.js"], function (failed) {
+        var msg = document.getElementById("stageMsg");
+        if (failed && msg) msg.textContent = "The 3D model could not load. Reload the page to try again.";
+      });
     });
   }
   var model = document.getElementById("model");

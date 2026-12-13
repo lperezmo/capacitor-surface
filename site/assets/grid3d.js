@@ -144,6 +144,7 @@
   }
   if(!window.THREE || !THREE.OrbitControls){ fallback('The 3D view could not load.'); return; }
   if(!webglOk()){ fallback('This browser has WebGL turned off, so there is no 3D view.'); return; }
+  if(!('ResizeObserver' in window) || !('IntersectionObserver' in window)){ fallback('This browser is too old for the 3D view.'); return; }
 
   // ---------- three.js ----------
   let renderer;
@@ -158,6 +159,10 @@
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(38,1,0.1,600);
   const controls=new THREE.OrbitControls(camera,renderer.domElement);
+  // Wheel and pinch zoom start only after a click on the view, so scrolling the page past it still scrolls.
+  controls.enableZoom=false;
+  stage.addEventListener('pointerdown',()=>{controls.enableZoom=true;});
+  stage.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse')controls.enableZoom=false;});
   controls.enableDamping=true; controls.dampingFactor=0.09; controls.maxPolarAngle=Math.PI*0.495; controls.minDistance=4; controls.maxDistance=140;
 
   scene.add(new THREE.HemisphereLight(0xffffff,0x3e5a50,0.78));
@@ -390,7 +395,7 @@
   }
   let dragId=null;
   stage.addEventListener('pointerdown',ev=>{
-    if(ev.target!==renderer.domElement || dragging) return;
+    if(ev.target!==renderer.domElement || dragging || !ev.isPrimary || ev.button!==0) return;
     const p=padHit(ev); if(!p) return;
     demo=null;
     dragging=true; dragId=ev.pointerId; controls.enabled=false; F.x=p.x; F.z=p.z; F.h=0; F.targetH=0;
@@ -433,33 +438,36 @@
     demo={steps,i:0,s:performance.now()};
   }
 
-  // ---------- gestures: the firmware's rules (docs/design.md), in pad units ----------
+  // ---------- gestures: the firmware's rules (docs/design.md, GestureClassifier.cpp) ----------
+  // Pad units like TouchGrid's centroid: 0..1 from the first strip's center to the last's.
   // x from the columns (0 left), y from the rows (0 = row 0, toward the knee).
   const GC={minMs:30,tapMs:300,tapMove:0.15,swipeDisp:0.35,swipeRatio:2,swipeMs:900,swipePath:1.6,holdMove:0.15,scribblePath:0.20,cooldownMs:250,writingMs:1500};
   let lastKeyEnd=-1e9, lastStrokeEnd=-1e9, writing=false;
   function classify(s,now){
     const pts=s.pts, dur=now-s.t0;
-    if(pts.length<2||dur<GC.minMs){pushLog('Too light: the pad did not catch that');lastStrokeEnd=now;return;}
-    const u=p=>[(p[0]+geo.w/2)/geo.w,(p[1]+geo.h/2)/geo.h];
+    // The writing window is judged on every stroke end, like the firmware.
+    const inWindow=writing&&(s.t0-lastStrokeEnd)<GC.writingMs;
+    lastStrokeEnd=now;
+    if(!pts.length||dur<GC.minMs){writing=inWindow;pushLog('Too light: the pad did not catch that');return;}
+    const sx=geo.colX[4]-geo.colX[0], sy=geo.rowZ[4]-geo.rowZ[0];
+    const u=p=>[(p[0]-geo.colX[0])/sx,(p[1]-geo.rowZ[0])/sy];
     const a=u(pts[0]), b=u(pts[pts.length-1]), dx=b[0]-a[0], dy=b[1]-a[1];
     let path=0, far=0, prev=a;
     for(let i=1;i<pts.length;i++){const q=u(pts[i]); path+=Math.hypot(q[0]-prev[0],q[1]-prev[1]); far=Math.max(far,Math.hypot(q[0]-a[0],q[1]-a[1])); prev=q;}
-    const adx=Math.abs(dx), ady=Math.abs(dy), dom=Math.max(adx,ady), minor=Math.min(adx,ady);
+    const adx=Math.abs(dx), ady=Math.abs(dy), dom=Math.max(adx,ady), minor=Math.min(adx,ady), disp=Math.hypot(dx,dy);
     let name=null, key=null;
     if(dur<GC.tapMs&&far<=GC.tapMove){name='Tap';key='play/pause';}
-    else if(dom>GC.swipeDisp&&dom>GC.swipeRatio*minor&&dur<GC.swipeMs&&path<GC.swipePath*dom){
+    else if(dom>GC.swipeDisp&&dom>GC.swipeRatio*minor&&dur<GC.swipeMs&&path<GC.swipePath*disp){
       if(adx>=ady){name=dx>0?'Swipe right':'Swipe left';key=dx>0?'next track':'previous track';}
       else {name=dy<0?'Swipe up':'Swipe down';key=dy<0?'volume up':'volume down';}
     }
     else if(far<=GC.holdMove){name='Hold';}
     else if(path>=GC.scribblePath){name='Scribble';}
-    const inWriting=writing&&(s.t0-lastStrokeEnd)<GC.writingMs;
-    if(!inWriting) writing=false;
-    lastStrokeEnd=now;
-    if(name==='Scribble'){writing=true;pushLog('Scribble: strokes go to the phone for handwriting');return;}
+    writing=inWindow||name==='Scribble';
+    if(name==='Scribble'){pushLog('Scribble: strokes go to the phone for handwriting');return;}
     if(!name){pushLog('Too short and wobbly: nothing sent');return;}
     if(!key){pushLog('Hold: nothing sent');return;}
-    if(inWriting){pushLog(`${name}: held back, still writing`);return;}
+    if(inWindow){pushLog(`${name}: held back, still writing`);return;}
     if(now-lastKeyEnd<GC.cooldownMs){lastKeyEnd=now;pushLog(`${name}: held back by the cooldown`);return;}
     lastKeyEnd=now;
     pushLog(`${name}: ${key}`);
@@ -538,7 +546,11 @@
       startLoop();
       if(!demoStarted){demoStarted=true; if(!reduceMotion) setTimeout(()=>{ if(!dragging&&!demo) startDemo(); },700);}
     }
-    else if(dragging){ dragging=false; dragId=null; controls.enabled=true; F.targetH=4; }
+    else {
+      // Leaving the screen drops any demo or stroke in progress, so nothing replays on return.
+      demo=null; stroke=null; wasTouching=false; F.targetH=4; F.h=4; controls.enableZoom=false;
+      if(dragging){ dragging=false; dragId=null; controls.enabled=true; }
+    }
   },{threshold:0.05});
   io.observe(stage);
   startLoop();

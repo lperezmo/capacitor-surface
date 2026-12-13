@@ -16,7 +16,8 @@ permissions:
 
 concurrency:
   group: pages-${{ github.ref }}
-  cancel-in-progress: true
+  # Never cancel a deploy from main halfway; superseded PR builds can go.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -27,14 +28,22 @@ jobs:
       # Every file the page loads must be in site/, so a missing or misspelled
       # asset fails here instead of on the live site.
       - name: Check local assets
+        shell: bash
+        working-directory: site
         run: |
-          cd site
+          set -euo pipefail
+          # Relative src/href in the page, plus the scripts site.js loads.
+          mapfile -t refs < <(
+            { grep -ohE '(src|href)="[^"]*"' index.html | sed -E 's/^(src|href)="//; s/"$//'
+              grep -ohE '"assets/[^"]+"' assets/site.js | tr -d '"'; } \
+            | grep -vE '^(https?:|mailto:|#|$)' | sed -E 's/[?#].*$//' | sort -u)
+          if [ "${#refs[@]}" -lt 5 ]; then echo "found only ${#refs[@]} references, the check is broken"; exit 1; fi
           missing=0
-          for f in $(grep -ohE '(src|href)="[^"#:]+"' index.html | sed -E 's/^(src|href)="//; s/"$//') \
-                   $(grep -ohE '"assets/[^"]+\.js"' assets/site.js | tr -d '"'); do
-            if [ ! -f "$f" ]; then echo "missing: $f"; missing=1; fi
+          for f in "${refs[@]}"; do
+            case "$f" in /*) echo "root-absolute path breaks on a project page: $f"; missing=1; continue;; esac
+            if [ ! -f "$f" ]; then echo "missing: $f"; missing=1; else echo "ok: $f"; fi
           done
-          exit $missing
+          exit "$missing"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site

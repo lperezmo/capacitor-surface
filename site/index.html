@@ -7,6 +7,7 @@
 <meta name="description" content="A finger pad worn on the thigh while driving: ten strips of kitchen foil in ziploc bags, read by a classic ESP32's touch pins. Tap and swipe for media keys, write for handwriting, Bluetooth LE only.">
 <meta name="theme-color" content="#0f1216">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://lperezmo.github.io/capacitor-surface/">
 <meta property="og:title" content="Capacitor Surface">
 <meta property="og:description" content="A $2 foil touch pad on a classic ESP32: media keys and handwriting strokes to Android over Bluetooth LE.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -14,7 +15,7 @@
 :root{
   --bg:#f5f3ef; --bg2:#ece8e1; --surface:#ffffff; --surface2:#efebe4;
   --text:#1a1c20; --muted:#59606a; --line:#ddd7cd;
-  --accent:#0a7fb3; --accent-ink:#ffffff; --accent-soft:rgba(10,127,179,.10);
+  --accent:#076a96; --accent-ink:#ffffff; --accent-soft:rgba(7,106,150,.09);
   --ok:#1d7a4c; --warn:#9a5306; --bad:#c0262c;
   --stage:#dfe6e3; --code:#111418; --code-text:#e6e8eb;
   --radius:14px; --shadow:0 1px 2px rgba(0,0,0,.05),0 8px 28px rgba(0,0,0,.06);
@@ -32,6 +33,7 @@
   }
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
@@ -146,18 +148,20 @@ ul.parts li::before{content:"";width:8px;height:8px;margin-top:9px;border-radius
 .demo{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
 .stagecol{position:sticky;top:76px}
 @media (max-width:980px){.demo{grid-template-columns:minmax(0,1fr)}.stagecol{position:static}}
-#stage{position:relative;height:min(72vh,680px);min-height:340px;border-radius:var(--radius);overflow:hidden;background:var(--stage);border:1px solid var(--line);box-shadow:var(--shadow);touch-action:none}
-@media (max-width:980px){#stage{height:62vh}}
+#stage{position:relative;height:min(72vh,680px);min-height:340px;border-radius:var(--radius);overflow:hidden;background:var(--stage);border:1px solid var(--line);box-shadow:var(--shadow)}
+@media (max-width:980px){#stage{height:56vh}}
 #stage canvas{display:block;width:100%;height:100%}
 .chip{position:absolute;background:rgba(18,21,26,.84);color:#f2f4f6;border-radius:10px;padding:7px 11px;font-size:13px;pointer-events:none;max-width:calc(100% - 20px);line-height:1.4}
-#gestureChip{top:10px;left:10px}
+.chips{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+.chips .chip{position:static}
 #gestureChip b{color:#6fe0ff;font-weight:600}
-#hint{top:48px;left:10px;color:#c9ced4;font-size:12px}
-.stagebtns{position:absolute;right:10px;bottom:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#hint{color:#c9ced4;font-size:12px}
+@media (max-width:480px){#hint{display:none}}
+.stagebtns:not([hidden]){position:absolute;right:10px;bottom:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .stagebtns button{font:inherit;font-size:13px;padding:7px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(18,21,26,.84);color:#f2f4f6;cursor:pointer}
 .stagebtns button:hover{background:rgba(40,46,55,.94)}
-.stagebtns button.primary{background:#0a7fb3;border-color:#0a7fb3}
-#stageMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted);font-size:15px}
+.stagebtns button.primary{background:#076a96;border-color:#076a96}
+#stageMsg:not([hidden]){position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted);font-size:15px}
 .panel{display:flex;flex-direction:column;gap:12px;min-width:0}
 .panel .card{padding:14px 16px}
 .panel h3{font-size:15px;margin:0 0 8px}
@@ -220,7 +224,7 @@ footer a:hover{color:var(--text)}
 <main id="main">
 <header class="hero" id="top">
   <div class="container">
-    <span class="eyebrow">ESP32 firmware, open source</span>
+    <span class="eyebrow">ESP32 firmware and build guide</span>
     <h1>A $2 touch pad you wear on your leg.</h1>
     <p class="lede">Ten strips of kitchen foil, two ziploc bags and a spare classic ESP32. Tap or swipe it for media keys while you drive, or write on it with a finger and the strokes go to your phone for handwriting. Bluetooth LE only, with no Wi-Fi anywhere, not even for updates.</p>
     <div class="cta">
@@ -273,10 +277,12 @@ footer a:hover{color:var(--text)}
     <p class="intro">Drag a finger across the pad to write; drag anywhere else to spin the view. The bars show what each strip feels, and the grid check presses a fingertip at about a thousand spots to find blind spots for the sizes you pick.</p>
     <div class="demo">
       <div class="stagecol">
-        <div id="stage" role="img" aria-label="3D model of the foil touch grid, the ESP32 board and a banana for scale">
+        <div id="stage" role="group" aria-label="Interactive 3D model of the foil touch grid, the ESP32 board and a banana for scale">
           <div id="stageMsg">Loading the 3D model...</div>
-          <div class="chip" id="gestureChip" hidden>Phone gets: <b id="gestureText">nothing yet</b></div>
-          <div class="chip" id="hint" hidden>Drag on the pad to write. Drag outside it to spin, pinch or scroll to zoom.</div>
+          <div class="chips">
+            <div class="chip" id="gestureChip" hidden aria-live="polite">Phone gets: <b id="gestureText">nothing yet</b></div>
+            <div class="chip" id="hint" hidden>Drag on the pad to write. Drag outside it to spin. Click the view, then scroll or pinch to zoom.</div>
+          </div>
           <div class="stagebtns" id="stageBtns" hidden>
             <button class="primary" id="btnDemo" type="button">Play demo</button>
             <button id="btnTab" type="button">Wire close-up</button>
@@ -434,7 +440,7 @@ pio device monitor</code></pre></div>
       </div>
       <div class="card">
         <h3>4. Update over Bluetooth</h3>
-        <p>Pair the laptop the same way, then send an image with <code>tools/ble_ota.py</code> (needs <a href="https://docs.astral.sh/uv/">uv</a>):</p>
+        <p>Pair the laptop the same way, then send an image with <code>tools/ble_ota.py</code> (needs <a href="https://docs.astral.sh/uv/">uv</a>). From the repo root:</p>
         <div class="codeblock"><pre><code>cd firmware &amp;&amp; pio run -e esp32 &amp;&amp; cd ..
 uv run tools/ble_ota.py firmware/.pio/build/esp32/firmware.bin</code></pre></div>
         <p style="margin-top:10px">The pad writes the spare app slot and switches only after the whole image arrived and its SHA-256 matches. Any failure leaves the current firmware running.</p>
@@ -457,6 +463,7 @@ uv run tools/ble_ota.py firmware/.pio/build/esp32/firmware.bin</code></pre></div
       <div class="card"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg></div><h3>Bluetooth only</h3><p>No Wi-Fi code at all, not even for updates. Touch, gesture and update logic is plain C++ with over a hundred tests that run in CI.</p></div>
     </div>
     <p style="margin:24px 0 0;color:var(--muted)">The full reasoning, the signal model and the known gaps are in <a href="https://github.com/lperezmo/capacitor-surface/blob/main/docs/design.md">docs/design.md</a>. The phone side codes against <a href="https://github.com/lperezmo/capacitor-surface/blob/main/docs/ble-protocol.md">docs/ble-protocol.md</a>.</p>
+    <p style="margin:12px 0 0;color:var(--muted)">This is a hobby project. Try it parked before you rely on it on the road, and keep your eyes on the road when you do.</p>
   </div>
 </section>
 </main>
@@ -469,7 +476,6 @@ uv run tools/ble_ota.py firmware/.pio/build/esp32/firmware.bin</code></pre></div
       <li><a href="https://github.com/lperezmo/capacitor-surface#readme">README</a></li>
       <li><a href="https://github.com/lperezmo/capacitor-surface/blob/main/docs/design.md">Design</a></li>
       <li><a href="https://github.com/lperezmo/capacitor-surface/blob/main/docs/ble-protocol.md">BLE protocol</a></li>
-      <li><a href="https://github.com/lperezmo/capacitor-surface/releases">Releases</a></li>
     </ul>
   </div>
 </footer>
