@@ -61,14 +61,21 @@ You need:
 
 Building the grid:
 
-1. Cut 10 foil strips about 1 cm wide and as long as the pad (10 to 12 cm
-   works on a thigh). Fold each one lengthwise once for strength.
-2. Lay 5 strips side by side, about 1.5 cm apart, on one side of a flattened
-   ziploc bag: these are the **rows**. Tape them down.
-3. Lay the other 5 at right angles on the **other** side of the same bag
-   layer: these are the **columns**. The bag plastic between them is what
-   keeps rows and columns apart. A row must never touch a column, or the two
-   channels read as one.
+1. Cut 5 row strips about 1 cm wide and 5 column strips about 1.6 cm wide,
+   each about 2 cm longer than the side of the pad it runs along (the extra
+   is the tab for the wire). A 12 x 9 cm pad reads well on a thigh: rows
+   about 14 cm long, columns about 11 cm. If you fold a strip lengthwise for
+   strength, cut it twice as wide first.
+2. Lay the 5 row strips side by side, evenly spaced (on a 12 x 9 cm pad,
+   about 1.8 cm center to center, a gap of about 0.8 cm), on the side of a
+   flattened ziploc bag that will face up, toward your finger. These are the
+   **rows**. Tape them down.
+3. Lay the 5 column strips at right angles on the **other** side of the same
+   bag layer, toward your leg, evenly spaced (about 2.4 cm center to center
+   on that pad). These are the **columns**. They sit under the rows, so they
+   need the extra width to feel a finger. The bag plastic between the layers
+   is what keeps rows and columns apart. A row must never touch a column, or
+   the two channels read as one.
 4. Strip the end of a jumper wire, fold the end of a foil strip around the
    bare wire a few times and tape it tight. Foil cannot be soldered, so the
    tape is the joint: press it hard. Do this for all 10 strips.
@@ -129,8 +136,12 @@ Their level at reset decides how the chip starts.
 - **If the board will not boot or will not flash, unplug the grid** (all
   four column wires on those pins, or simply all ten) and try again. Plug
   it back in once the board runs.
-- GPIO0 is also the BOOT button on the DevKitC. Pressing it reads as a
-  touch on column 3.
+- GPIO0 is also the BOOT button on the DevKitC. Pressing it grounds column
+  3, which then reads as the strongest possible column. On its own that
+  sends nothing, because a touch needs a row and a column. But if any row is
+  lit at the same time, it starts a touch at column 3, and during a stroke
+  the position jumps to column 3. Leave the button alone while the pad is in
+  use.
 - GPIO2 drives an onboard LED on some boards. The LED adds load and can make
   column 2 read differently from the others. The relative delta mostly
   hides it; if column 2 is still weak or noisy, check it with the `d`
