@@ -183,8 +183,8 @@ Safety rules, all covered by tests:
   not confirm it before `setup()`, and calls
   `esp_ota_mark_app_valid_cancel_rollback()` only at the end of `setup()`,
   once Bluetooth is up and the grid has calibrated. An image that crashes or
-  resets before that point is rolled back to the previous one by the
-  bootloader on the next boot.
+  resets before that point, or whose Bluetooth does not start, is rolled
+  back to the previous one by the bootloader on the next boot.
 
 Interpretations made in the logic, beyond the bare protocol:
 

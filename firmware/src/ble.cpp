@@ -340,12 +340,12 @@ void setupAdvertising() {
 
 bool isTrusted(uint16_t connHandle) { return gTrusted.contains(connHandle); }
 
-void begin() {
+bool begin() {
   NimBLEDevice::setDeviceCallbacks(new DeviceCallbacks());
   if (!NimBLEDevice::init(BLE_DEVICE_NAME)) {
     // Nothing else can work without the host; the touch loop still runs.
     logLine("ble: init failed, Bluetooth is off\n");
-    return;
+    return false;
   }
   gTx = xQueueCreate(kTxDepth, sizeof(TxItem));
   NimBLEDevice::setPower(BLE_TX_POWER_DBM);
@@ -400,6 +400,7 @@ void begin() {
 
   logLine("ble: advertising as \"%s\", %d paired phone(s), pairing window %lu s\n", BLE_DEVICE_NAME, bonds,
           static_cast<unsigned long>(PAIRING_WINDOW_MS / 1000));
+  return true;
 }
 
 bool sendStroke(const pad::StrokePacket& packet) {
