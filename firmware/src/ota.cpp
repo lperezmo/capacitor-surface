@@ -93,6 +93,7 @@ EspOtaSink gSink;
 pad::OtaSession* gSession = nullptr;
 uint32_t gSlotSize = 0;
 NimBLECharacteristic* gControl = nullptr;
+bool gWriterRuns = false;
 SubscriberSet gControlSubs;
 RingbufHandle_t gRing = nullptr;
 QueueHandle_t gDisconnects = nullptr;
@@ -348,8 +349,15 @@ void attach(NimBLEServer* server) {
 
   // Core 0 with the NimBLE host, below its priority; the touch loop runs on
   // core 1. Flash erase and write stall both cores briefly either way.
-  xTaskCreatePinnedToCore(writerTask, "ota_writer", 6144, nullptr, 3, nullptr, 0);
+  gWriterRuns = xTaskCreatePinnedToCore(writerTask, "ota_writer", 6144, nullptr, 3, nullptr, 0) == pdPASS;
   logLine("ota: update slot %lu bytes\n", static_cast<unsigned long>(gSlotSize));
+}
+
+bool ready() {
+  // NimBLEServer::start() returns nothing; the handle stays 0 when the
+  // services did not register.
+  return gRing != nullptr && gDisconnects != nullptr && gWriterRuns && gControl != nullptr &&
+         gControl->getHandle() != 0;
 }
 
 void onDisconnect(uint16_t connHandle) {

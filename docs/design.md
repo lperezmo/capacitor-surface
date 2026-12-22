@@ -234,7 +234,7 @@ stays encrypted and bonded until its disconnect completes.
   media remote. The SHA-256 protects against a corrupted transfer, not a
   malicious one.
 - **Rollback after start-up.** The bootloader rolls back an image that
-  does not reach the end of `setup()` (see above). An image that starts
+  does not reach the end of `setup()` with Bluetooth running (see above). An image that starts
   fine but misbehaves later (touch dead, keys wrong) stays; recovery is a
   USB flash or another Bluetooth update.
 - **Per-channel thresholds.** The relative delta makes one pair of

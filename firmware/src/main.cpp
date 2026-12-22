@@ -252,9 +252,10 @@ void setup() {
     // Bluetooth is up and the touch grid reads: keep this image.
     ota::markRunningAppValid();
   } else {
-    // Without Bluetooth this image could never be replaced over the air. Left
-    // unconfirmed, a fresh update is rolled back on the next reset.
-    logLine("ota: Bluetooth did not start, image not confirmed\n");
+    // This image could not be replaced over the air. Left unconfirmed, a
+    // fresh update is rolled back on the next reset; an image confirmed on an
+    // earlier boot stays.
+    logLine("ota: Bluetooth did not start; a new update rolls back on the next reset\n");
   }
   printHelp();
 }
