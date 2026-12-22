@@ -255,7 +255,7 @@ void setup() {
     // This image could not be replaced over the air. Left unconfirmed, a
     // fresh update is rolled back on the next reset; an image confirmed on an
     // earlier boot stays.
-    logLine("ota: Bluetooth did not start; a new update rolls back on the next reset\n");
+    logLine("ota: Bluetooth or its update service did not start; a new update rolls back on the next reset\n");
   }
   printHelp();
 }

@@ -92,6 +92,7 @@ class EspOtaSink : public pad::OtaSink {
 EspOtaSink gSink;
 pad::OtaSession* gSession = nullptr;
 uint32_t gSlotSize = 0;
+NimBLEService* gService = nullptr;
 NimBLECharacteristic* gControl = nullptr;
 bool gWriterRuns = false;
 SubscriberSet gControlSubs;
@@ -336,6 +337,7 @@ void attach(NimBLEServer* server) {
   gDisconnects = xQueueCreate(8, sizeof(uint16_t));
 
   NimBLEService* svc = server->createService(kServiceUuid);
+  gService = svc;
   // READ_ENC on the control characteristic makes NimBLE start pairing when
   // an unencrypted client subscribes to its status notifies.
   gControl = svc->createCharacteristic(kControlUuid, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::READ_ENC |
@@ -354,10 +356,10 @@ void attach(NimBLEServer* server) {
 }
 
 bool ready() {
-  // NimBLEServer::start() returns nothing; the handle stays 0 when the
-  // services did not register.
-  return gRing != nullptr && gDisconnects != nullptr && gWriterRuns && gControl != nullptr &&
-         gControl->getHandle() != 0;
+  // NimBLEServer::start() returns nothing; it fills the service's handle only
+  // once every service has registered.
+  return gRing != nullptr && gDisconnects != nullptr && gWriterRuns && gService != nullptr &&
+         gService->getHandle() != 0;
 }
 
 void onDisconnect(uint16_t connHandle) {
