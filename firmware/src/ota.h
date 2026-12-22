@@ -19,6 +19,10 @@ void markRunningAppValid();
 // before NimBLEServer::start().
 void attach(NimBLEServer* server);
 
+// After NimBLEServer::start(): the OTA service is registered and its writer
+// runs, so this image can take the next update.
+bool ready();
+
 // The server's disconnect callback forwards every dropped link here.
 void onDisconnect(uint16_t connHandle);
 

@@ -236,7 +236,7 @@ void setup() {
   delay(50);
   logLine("\nCapacitor Surface starting\n");
 
-  ble::begin();
+  const bool bluetoothUp = ble::begin();
 
   // Before the first touchRead(): the core's default (5 ms per pad, about
   // 50 ms per scan) is slower than the sample period (see config.h). The
@@ -248,8 +248,15 @@ void setup() {
   printBaselines("boot");
   gLastStuckCount = gGrid.stuckCount();
 
-  // Bluetooth is up and the touch grid reads: keep this image.
-  ota::markRunningAppValid();
+  if (bluetoothUp) {
+    // Bluetooth is up and the touch grid reads: keep this image.
+    ota::markRunningAppValid();
+  } else {
+    // This image could not be replaced over the air. Left unconfirmed, a
+    // fresh update is rolled back on the next reset; an image confirmed on an
+    // earlier boot stays.
+    logLine("ota: Bluetooth or its update service did not start; a new update rolls back on the next reset\n");
+  }
   printHelp();
 }
 

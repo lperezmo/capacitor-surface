@@ -322,7 +322,7 @@ bool enqueue(const TxItem& item) {
   return xQueueSend(gTx, &item, 0) == pdTRUE;
 }
 
-void setupAdvertising() {
+bool setupAdvertising() {
   NimBLEAdvertising* adv = NimBLEDevice::getAdvertising();
   adv->setAppearance(GENERIC_HID);  // 0x03C0
   adv->addServiceUUID(gHid->getHidService()->getUUID());
@@ -333,19 +333,21 @@ void setupAdvertising() {
     adv->enableScanResponse(true);
     adv->setName(BLE_DEVICE_NAME);
   }
-  if (!adv->start()) logLine("ble: advertising did not start\n");
+  if (adv->start()) return true;
+  logLine("ble: advertising did not start\n");
+  return false;
 }
 
 }  // namespace
 
 bool isTrusted(uint16_t connHandle) { return gTrusted.contains(connHandle); }
 
-void begin() {
+bool begin() {
   NimBLEDevice::setDeviceCallbacks(new DeviceCallbacks());
   if (!NimBLEDevice::init(BLE_DEVICE_NAME)) {
     // Nothing else can work without the host; the touch loop still runs.
     logLine("ble: init failed, Bluetooth is off\n");
-    return;
+    return false;
   }
   gTx = xQueueCreate(kTxDepth, sizeof(TxItem));
   NimBLEDevice::setPower(BLE_TX_POWER_DBM);
@@ -392,14 +394,17 @@ void begin() {
   ota::attach(gServer);
 
   gServer->start();
-  setupAdvertising();
+  const bool canUpdate = ota::ready();
+  if (!canUpdate) logLine("ble: the update service did not start\n");
+  const bool advertising = setupAdvertising();
 
   // Below the NimBLE host's priority, on its core; the touch loop is on
   // core 1 and never waits for this task.
   xTaskCreatePinnedToCore(senderTask, "ble_sender", 4096, nullptr, 4, nullptr, 0);
 
-  logLine("ble: advertising as \"%s\", %d paired phone(s), pairing window %lu s\n", BLE_DEVICE_NAME, bonds,
+  if (advertising) logLine("ble: advertising as \"%s\", %d paired phone(s), pairing window %lu s\n", BLE_DEVICE_NAME, bonds,
           static_cast<unsigned long>(PAIRING_WINDOW_MS / 1000));
+  return advertising && canUpdate;
 }
 
 bool sendStroke(const pad::StrokePacket& packet) {

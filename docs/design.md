@@ -183,8 +183,8 @@ Safety rules, all covered by tests:
   not confirm it before `setup()`, and calls
   `esp_ota_mark_app_valid_cancel_rollback()` only at the end of `setup()`,
   once Bluetooth is up and the grid has calibrated. An image that crashes or
-  resets before that point is rolled back to the previous one by the
-  bootloader on the next boot.
+  resets before that point, or whose Bluetooth or update service does not start, is
+  rolled back to the previous one by the bootloader on the next boot.
 
 Interpretations made in the logic, beyond the bare protocol:
 
@@ -234,7 +234,8 @@ stays encrypted and bonded until its disconnect completes.
   media remote. The SHA-256 protects against a corrupted transfer, not a
   malicious one.
 - **Rollback after start-up.** The bootloader rolls back an image that
-  does not reach the end of `setup()` (see above). An image that starts
+  does not reach the end of `setup()` with Bluetooth and its update service
+  running (see above). An image that starts
   fine but misbehaves later (touch dead, keys wrong) stays; recovery is a
   USB flash or another Bluetooth update.
 - **Per-channel thresholds.** The relative delta makes one pair of

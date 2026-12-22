@@ -12,8 +12,10 @@
 
 namespace ble {
 
-// Starts NimBLE, builds the GATT services and starts advertising.
-void begin();
+// Starts NimBLE, builds the GATT services and starts advertising. False when
+// NimBLE, the update service or advertising did not start, so this image could
+// not be updated over Bluetooth.
+bool begin();
 
 // Queues one stroke packet for every encrypted subscriber of the stroke
 // characteristic. False when the queue is full (the packet is dropped).

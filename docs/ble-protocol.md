@@ -276,5 +276,7 @@ Phone                                              Pad
   |                    link drops, pad reboots ~1 s  |
 ```
 
-On boot the new firmware marks itself valid and advertises again. Bonds are
-kept across updates, so the phone reconnects as before.
+On boot the new firmware advertises again and marks itself valid. If its
+Bluetooth or update service does not start, it stays unconfirmed and the next reset brings back
+the old firmware, so OK is not proof that the new one stayed. Bonds are kept
+across updates, so the phone reconnects as before.
